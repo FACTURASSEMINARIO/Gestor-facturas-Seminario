@@ -15,7 +15,7 @@
       --primary-hover: #1d4ed8;
       --secondary: #e5e7eb;
       --secondary-hover: #d1d5db;
-      --danger: #dc2626;
+      --dark: #334155;
       --success-bg: #dcfce7;
       --success-text: #166534;
       --expense-bg: #fee2e2;
@@ -41,7 +41,6 @@
       line-height: 1.45;
     }
 
-    /* Barra superior */
     .topbar {
       width: 100%;
       background: var(--surface);
@@ -76,7 +75,6 @@
       gap: 8px;
     }
 
-    /* Contenedor principal */
     .container {
       width: 100%;
       max-width: 1200px;
@@ -87,7 +85,6 @@
       gap: 16px;
     }
 
-    /* Resumen de métricas */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -116,7 +113,6 @@
       word-break: break-word;
     }
 
-    /* Tarjetas de secciones */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -139,7 +135,6 @@
       font-weight: 700;
     }
 
-    /* Formularios responsivos */
     .form-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -150,7 +145,7 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      align-items: center;
+      align-items: end;
     }
 
     .form-group {
@@ -199,7 +194,6 @@
       border-color: var(--primary);
     }
 
-    /* Botones */
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -241,7 +235,7 @@
     }
 
     .btn-dark {
-      background: #334155;
+      background: var(--dark);
       color: #fff;
     }
 
@@ -250,7 +244,6 @@
       font-size: 0.82rem;
     }
 
-    /* Checkbox */
     .checkbox-row {
       display: flex;
       align-items: flex-start;
@@ -274,7 +267,6 @@
       word-break: break-word;
     }
 
-    /* Tabla con scroll horizontal interno */
     .table-wrapper {
       width: 100%;
       overflow-x: auto;
@@ -329,7 +321,6 @@
       color: var(--expense-text);
     }
 
-    /* Ajustes específicos para celular */
     @media (max-width: 768px) {
       .container {
         padding: 10px;
@@ -365,21 +356,18 @@
 </head>
 <body>
 
-  <!-- Encabezado superior -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="/" class="brand">Gestor de Facturas</a>
+      <a href="" class="brand">Gestor de Facturas</a>
       <div class="topbar-actions">
-        <!-- Reemplaza estos enlaces por tus rutas reales en Flask -->
-        <a href="/exportar-excel" class="btn btn-secondary btn-sm">Descargar Excel</a>
-        <a href="/logout" class="btn btn-secondary btn-sm">Cerrar sesión</a>
+        <a href="?export=excel" class="btn btn-secondary btn-sm">Descargar Excel</a>
+        <a href="?logout=1" class="btn btn-secondary btn-sm">Cerrar sesión</a>
       </div>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- Tarjetas de resumen -->
     <section class="stats-grid" aria-label="Resumen financiero">
       <div class="stat-card">
         <div class="stat-label">Ingresos</div>
@@ -395,14 +383,14 @@
       </div>
     </section>
 
-    <!-- Formulario de nuevo movimiento -->
     <section class="card">
       <h2 class="card-title">Nuevo movimiento</h2>
-      <form action="/movimientos" method="POST" enctype="multipart/form-data">
+      <form action="" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="form_type" value="nuevo_movimiento" />
         <div class="form-grid-2">
           <div class="form-group">
             <label for="fecha">Fecha</label>
-            <input type="date" id="fecha" name="fecha" value="{{ fecha_hoy | default('2026-12-07') }}" required />
+            <input type="date" id="fecha" name="fecha" value="{{ fecha_hoy | default('2026-12-06') }}" required />
           </div>
 
           <div class="form-group">
@@ -449,11 +437,10 @@
       </form>
     </section>
 
-    <!-- Historial y búsqueda -->
     <section class="card">
       <h2 class="card-title">Historial y búsqueda de facturas</h2>
 
-      <form method="GET" action="/">
+      <form method="GET" action="">
         <div class="form-grid-4">
           <div class="form-group">
             <label for="q">Buscar</label>
@@ -480,13 +467,12 @@
           </div>
 
           <div class="form-group">
-            <label> </label>
             <button type="submit" class="btn btn-primary">Filtrar</button>
           </div>
         </div>
 
         <div class="btn-row">
-          <a href="/" class="btn btn-secondary">Limpiar</a>
+          <a href="" class="btn btn-secondary">Limpiar</a>
         </div>
       </form>
 
@@ -529,10 +515,7 @@
                     —
                   {% endif %}
                 </td>
-                <td>
-                  <!-- Agrega aquí tu botón de eliminar o editar si aplica -->
-                  —
-                </td>
+                <td>—</td>
               </tr>
               {% endfor %}
             {% else %}
@@ -545,12 +528,12 @@
       </div>
     </section>
 
-    <!-- Administración: Usuarios y Correo Electrónico -->
     <section class="card">
       <h2 class="card-title">Administración: Usuarios y Correo Electrónico</h2>
 
       <h3 class="section-subtitle">Agregar nueva persona / usuario</h3>
-      <form action="/usuarios" method="POST">
+      <form action="" method="POST">
+        <input type="hidden" name="form_type" value="nuevo_usuario" />
         <div class="form-grid-2">
           <div class="form-group">
             <label for="nuevo_usuario">Nombre de usuario</label>
@@ -571,7 +554,6 @@
           </div>
 
           <div class="form-group">
-            <label> </label>
             <button type="submit" class="btn btn-primary">Agregar usuario</button>
           </div>
         </div>
@@ -580,7 +562,8 @@
       <p class="hint-text">Usuarios actuales: admin (admin), usuario (usuario)</p>
 
       <h3 class="section-subtitle">Configuración de correo electrónico (SMTP)</h3>
-      <form action="/config-correo" method="POST">
+      <form action="" method="POST">
+        <input type="hidden" name="form_type" value="config_correo" />
         <div class="form-grid-2">
           <div class="form-group">
             <label for="smtp_host">Servidor SMTP</label>
@@ -608,7 +591,6 @@
           </div>
 
           <div class="form-group">
-            <label> </label>
             <button type="submit" class="btn btn-dark">Guardar correo</button>
           </div>
         </div>
