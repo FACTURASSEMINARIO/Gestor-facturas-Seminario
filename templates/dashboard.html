@@ -3,294 +3,623 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard - Gestor de Facturas</title>
+  <title>Gestor de Facturas y Movimientos</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #1f2937; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .box { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    input, select, button { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%; box-sizing: border-box; }
-    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: bold; }
-    button:hover { background: #1d4ed8; }
-    .btn-sec { background: #4b5563; }
-    .btn-sec:hover { background: #374151; }
-    .btn-del { background: #dc2626; width: auto; padding: 5px 10px; }
-    .btn-view { background: #0f766e; width: auto; padding: 5px 10px; font-size: 12px; }
-    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
-    .ingreso { color: #15803d; font-weight: bold; }
-    .egreso { color: #b91c1c; font-weight: bold; }
-    .msg { padding: 10px; border-radius: 6px; margin-bottom: 14px; background: #e0f2fe; color: #075985; }
-    .error { background: #fee2e2; color: #991b1b; }
-    .success { background: #dcfce7; color: #166534; }
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 999; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { background: #fff; padding: 20px; border-radius: 10px; max-width: 720px; width: 100%; max-height: 90vh; overflow: auto; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-box img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
-    .modal-box iframe { width: 100%; height: 70vh; border: 1px solid #d1d5db; border-radius: 6px; }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-    .check-row input { width: auto; }
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #e5e7eb;
+      --secondary-hover: #d1d5db;
+      --danger: #dc2626;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --expense-bg: #fee2e2;
+      --expense-text: #991b1b;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    /* Barra superior */
+    .topbar {
+      width: 100%;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Contenedor principal */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Resumen de métricas */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    /* Tarjetas de secciones */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0 0 14px 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      margin: 18px 0 10px 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    /* Formularios responsivos */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    /* Botones */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button,
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary-hover);
+    }
+
+    .btn-dark {
+      background: #334155;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Checkbox */
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .hint-text {
+      margin: 8px 0 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    /* Tabla con scroll horizontal interno */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-ingreso {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-egreso {
+      background: var(--expense-bg);
+      color: var(--expense-text);
+    }
+
+    /* Ajustes específicos para celular */
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+        gap: 12px;
+      }
+
+      .card, .stat-card {
+        padding: 12px;
+      }
+
+      .stats-grid,
+      .form-grid-2,
+      .form-grid-4 {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .btn-row {
+        flex-direction: column;
+      }
+
+      .btn-row button,
+      .btn-row .btn,
+      .topbar-actions .btn {
+        width: 100%;
+      }
+
+      .stat-value {
+        font-size: 1.2rem;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h2>Gestor de Facturas — {{ usuario }} ({{ rol }})</h2>
-    <div>
-      <a href="{{ url_for('exportar_excel') }}">Descargar Excel</a> |
-      <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+
+  <!-- Encabezado superior -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">Gestor de Facturas</a>
+      <div class="topbar-actions">
+        <!-- Reemplaza estos enlaces por tus rutas reales en Flask -->
+        <a href="/exportar-excel" class="btn btn-secondary btn-sm">Descargar Excel</a>
+        <a href="/logout" class="btn btn-secondary btn-sm">Cerrar sesión</a>
+      </div>
     </div>
-  </div>
+  </header>
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      {% for category, message in messages %}
-        <div class="msg {{ category }}">{{ message }}</div>
-      {% endfor %}
-    {% endif %}
-  {% endwith %}
+  <main class="container">
 
-  <div class="cards">
-    <div class="card"><strong>Ingresos</strong><div>${{ "{:,.2f}".format(total_ingresos) }}</div></div>
-    <div class="card"><strong>Egresos</strong><div>${{ "{:,.2f}".format(total_egresos) }}</div></div>
-    <div class="card"><strong>Balance Neto</strong><div>${{ "{:,.2f}".format(balance_neto) }}</div></div>
-  </div>
-
-  <div class="box">
-    <h3>Nuevo movimiento</h3>
-    <form method="POST" action="{{ url_for('crear_movimiento') }}" enctype="multipart/form-data">
-      <div class="grid">
-        <input type="date" name="fecha" value="{{ hoy }}" required />
-        <select name="tipo">
-          <option value="Ingreso">Ingreso</option>
-          <option value="Egreso">Egreso</option>
-        </select>
-        <input type="text" name="concepto" placeholder="Concepto / Factura" required />
-        <input type="text" name="categoria" placeholder="Categoría" value="General" required />
-        <select name="metodo_pago">
-          <option value="Efectivo">Efectivo</option>
-          <option value="Tarjeta">Tarjeta</option>
-          <option value="Transferencia">Transferencia</option>
-        </select>
-        <input type="number" step="0.01" name="monto" placeholder="Monto" required />
-        <input type="file" name="comprobante" accept=".png,.jpg,.jpeg,.webp,.pdf" />
-        <button type="submit">Guardar</button>
+    <!-- Tarjetas de resumen -->
+    <section class="stats-grid" aria-label="Resumen financiero">
+      <div class="stat-card">
+        <div class="stat-label">Ingresos</div>
+        <div class="stat-value">{{ total_ingresos | default("$0.00") }}</div>
       </div>
-    </form>
-  </div>
-
-  <div class="box">
-    <h3>Historial y búsqueda de facturas</h3>
-    <form method="GET" action="{{ url_for('dashboard') }}" id="filtroForm">
-      <div class="grid">
-        <input type="text" id="buscarInput" name="q" value="{{ q }}" placeholder="Buscar por concepto, categoría, ID o usuario..." />
-        <select id="tipoSelect" name="tipo">
-          <option value="">Todos los tipos</option>
-          <option value="Ingreso" {{ 'selected' if tipo_filtro == 'Ingreso' else '' }}>Ingreso</option>
-          <option value="Egreso" {{ 'selected' if tipo_filtro == 'Egreso' else '' }}>Egreso</option>
-        </select>
-        <select id="metodoSelect" name="metodo">
-          <option value="">Todos los métodos</option>
-          <option value="Efectivo" {{ 'selected' if metodo_filtro == 'Efectivo' else '' }}>Efectivo</option>
-          <option value="Tarjeta" {{ 'selected' if metodo_filtro == 'Tarjeta' else '' }}>Tarjeta</option>
-          <option value="Transferencia" {{ 'selected' if metodo_filtro == 'Transferencia' else '' }}>Transferencia</option>
-        </select>
-        <button type="submit">Filtrar</button>
-        <a href="{{ url_for('dashboard') }}" style="text-align:center;padding:8px 10px;background:#e5e7eb;color:#111827;border-radius:6px;text-decoration:none;">Limpiar</a>
+      <div class="stat-card">
+        <div class="stat-label">Egresos</div>
+        <div class="stat-value">{{ total_egresos | default("$0.00") }}</div>
       </div>
-    </form>
-  </div>
+      <div class="stat-card">
+        <div class="stat-label">Balance Neto</div>
+        <div class="stat-value">{{ balance_neto | default("$0.00") }}</div>
+      </div>
+    </section>
 
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Fecha</th>
-        <th>Tipo</th>
-        <th>Concepto</th>
-        <th>Categoría</th>
-        <th>Método</th>
-        <th>Monto</th>
-        <th>Usuario</th>
-        <th>Comprobante</th>
-        {% if rol == 'admin' %}<th>Acción</th>{% endif %}
-      </tr>
-    </thead>
-    <tbody id="tablaMovimientos">
-      {% for m in movimientos %}
-      <tr>
-        <td>{{ m.id }}</td>
-        <td>{{ m.fecha }}</td>
-        <td class="{{ 'ingreso' if m.tipo == 'Ingreso' else 'egreso' }}">{{ m.tipo }}</td>
-        <td>{{ m.concepto }}</td>
-        <td>{{ m.categoria }}</td>
-        <td>{{ m.metodo_pago }}</td>
-        <td class="{{ 'ingreso' if m.tipo == 'Ingreso' else 'egreso' }}">${{ "{:,.2f}".format(m.monto) }}</td>
-        <td>{{ m.usuario }}</td>
-        <td>
-          {% if m.comprobante %}
-            <button type="button" class="btn-view" onclick="abrirComprobante('{{ m.comprobante }}')">Ver comprobante</button>
-          {% else %}
-            —
-          {% endif %}
-        </td>
-        {% if rol == 'admin' %}
-        <td>
-          <form method="POST" action="{{ url_for('eliminar_movimiento', mov_id=m.id) }}" style="display:inline;">
-            <button type="submit" class="btn-del">Eliminar</button>
-          </form>
-        </td>
-        {% endif %}
-      </tr>
-      {% else %}
-      <tr>
-        <td colspan="{{ 10 if rol == 'admin' else 9 }}" style="text-align:center;color:#6b7280;">No hay movimientos que coincidan.</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+    <!-- Formulario de nuevo movimiento -->
+    <section class="card">
+      <h2 class="card-title">Nuevo movimiento</h2>
+      <form action="/movimientos" method="POST" enctype="multipart/form-data">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" name="fecha" value="{{ fecha_hoy | default('2026-12-07') }}" required />
+          </div>
 
-  {% if rol == 'admin' %}
-  <div class="box" style="margin-top: 24px;">
-    <h3>Administración: Usuarios y Correo Electrónico</h3>
-    <div class="grid-2">
-      <div>
-        <h4>Agregar nueva persona / usuario</h4>
-        <form method="POST" action="{{ url_for('admin_crear_usuario') }}">
-          <div class="grid">
-            <input type="text" name="nuevo_usuario" placeholder="Nombre de usuario" required />
-            <input type="password" name="nueva_password" placeholder="Contraseña" required />
-            <select name="nuevo_rol">
+          <div class="form-group">
+            <label for="tipo">Tipo de movimiento</label>
+            <select id="tipo" name="tipo">
+              <option value="Ingreso">Ingreso</option>
+              <option value="Egreso">Egreso</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="concepto">Concepto / Factura</label>
+            <input type="text" id="concepto" name="concepto" placeholder="Concepto / Factura" required />
+          </div>
+
+          <div class="form-group">
+            <label for="categoria">Categoría</label>
+            <input type="text" id="categoria" name="categoria" placeholder="General" value="General" />
+          </div>
+
+          <div class="form-group">
+            <label for="metodo">Método de pago</label>
+            <select id="metodo" name="metodo">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Tarjeta">Tarjeta</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="monto">Monto</label>
+            <input type="number" step="0.01" id="monto" name="monto" placeholder="Monto" required />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="comprobante">Comprobante (imagen o PDF)</label>
+            <input type="file" id="comprobante" name="comprobante" accept="image/*,.pdf" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Historial y búsqueda -->
+    <section class="card">
+      <h2 class="card-title">Historial y búsqueda de facturas</h2>
+
+      <form method="GET" action="/">
+        <div class="form-grid-4">
+          <div class="form-group">
+            <label for="q">Buscar</label>
+            <input type="text" id="q" name="q" value="{{ request.args.get('q', '') }}" placeholder="Buscar por concepto, categoría..." />
+          </div>
+
+          <div class="form-group">
+            <label for="filtro_tipo">Tipo</label>
+            <select id="filtro_tipo" name="tipo">
+              <option value="">Todos los tipos</option>
+              <option value="Ingreso">Ingreso</option>
+              <option value="Egreso">Egreso</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filtro_metodo">Método</label>
+            <select id="filtro_metodo" name="metodo">
+              <option value="">Todos los métodos</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Tarjeta">Tarjeta</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label> </label>
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <a href="/" class="btn btn-secondary">Limpiar</a>
+        </div>
+      </form>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Concepto</th>
+              <th>Categoría</th>
+              <th>Método</th>
+              <th>Monto</th>
+              <th>Usuario</th>
+              <th>Comprobante</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if movimientos %}
+              {% for m in movimientos %}
+              <tr>
+                <td>{{ m.id }}</td>
+                <td>{{ m.fecha }}</td>
+                <td>
+                  <span class="badge {% if m.tipo == 'Ingreso' %}badge-ingreso{% else %}badge-egreso{% endif %}">
+                    {{ m.tipo }}
+                  </span>
+                </td>
+                <td>{{ m.concepto }}</td>
+                <td>{{ m.categoria }}</td>
+                <td>{{ m.metodo }}</td>
+                <td>{{ m.monto }}</td>
+                <td>{{ m.usuario }}</td>
+                <td>
+                  {% if m.comprobante_url %}
+                    <a href="{{ m.comprobante_url }}" target="_blank" class="btn btn-secondary btn-sm">Ver comprobante</a>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  <!-- Agrega aquí tu botón de eliminar o editar si aplica -->
+                  —
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="10" class="empty-row">No hay movimientos que coincidan.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Administración: Usuarios y Correo Electrónico -->
+    <section class="card">
+      <h2 class="card-title">Administración: Usuarios y Correo Electrónico</h2>
+
+      <h3 class="section-subtitle">Agregar nueva persona / usuario</h3>
+      <form action="/usuarios" method="POST">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="nuevo_usuario">Nombre de usuario</label>
+            <input type="text" id="nuevo_usuario" name="username" placeholder="Nombre de usuario" required />
+          </div>
+
+          <div class="form-group">
+            <label for="nueva_clave">Contraseña</label>
+            <input type="password" id="nueva_clave" name="password" placeholder="Contraseña" required />
+          </div>
+
+          <div class="form-group">
+            <label for="rol">Rol</label>
+            <select id="rol" name="rol">
               <option value="usuario">Usuario estándar</option>
               <option value="admin">Administrador</option>
             </select>
-            <button type="submit">Agregar usuario</button>
           </div>
-        </form>
-        <p style="font-size:13px;color:#4b5563;margin-top:10px;">
-          Usuarios actuales:
-          {% for u in usuarios_lista %}
-            <strong>{{ u.username }}</strong> ({{ u.rol }}){% if not loop.last %}, {% endif %}
-          {% endfor %}
-        </p>
-      </div>
 
-      <div>
-        <h4>Configuración de correo electrónico (SMTP)</h4>
-        <form method="POST" action="{{ url_for('admin_guardar_correo') }}">
-          <div class="grid">
-            <input type="text" name="smtp_host" value="{{ config_correo.smtp_host }}" placeholder="Servidor SMTP (ej. smtp.gmail.com)" />
-            <input type="number" name="smtp_port" value="{{ config_correo.smtp_port }}" placeholder="Puerto (ej. 587)" />
-            <input type="text" name="smtp_user" value="{{ config_correo.smtp_user }}" placeholder="Correo remitente" />
-            <input type="password" name="smtp_password" placeholder="Contraseña / App Password (dejar vacío para conservar)" />
-            <input type="email" name="smtp_to" value="{{ config_correo.smtp_to }}" placeholder="Correo destino para notificaciones" />
-            <button type="submit" class="btn-sec">Guardar correo</button>
+          <div class="form-group">
+            <label> </label>
+            <button type="submit" class="btn btn-primary">Agregar usuario</button>
           </div>
-          <label class="check-row">
-            <input type="checkbox" name="notificar_nuevo" {{ 'checked' if config_correo.notificar_nuevo else '' }} />
-            Enviar notificación automática con comprobante al registrar movimientos
-          </label>
-        </form>
-      </div>
-    </div>
-  </div>
-  {% endif %}
-
-  <div id="modalComprobante" class="modal-backdrop" onclick="cerrarModalFondo(event)">
-    <div class="modal-box">
-      <div class="modal-head">
-        <strong id="tituloComprobante">Comprobante de pago</strong>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <a id="descargaComprobante" href="#" download style="font-size:13px;">Descargar</a>
-          <button type="button" class="btn-sec" style="width:auto;padding:5px 12px;" onclick="cerrarComprobante()">Cerrar</button>
         </div>
-      </div>
-      <div id="contenidoComprobante"></div>
-    </div>
-  </div>
+      </form>
 
-  <script>
-    const esAdmin = {{ 'true' if rol == 'admin' else 'false' }};
+      <p class="hint-text">Usuarios actuales: admin (admin), usuario (usuario)</p>
 
-    function abrirComprobante(filename) {
-      const url = `/comprobantes/${encodeURIComponent(filename)}`;
-      const ext = filename.split('.').pop().toLowerCase();
-      const cont = document.getElementById('contenidoComprobante');
-      const titulo = document.getElementById('tituloComprobante');
-      const descarga = document.getElementById('descargaComprobante');
+      <h3 class="section-subtitle">Configuración de correo electrónico (SMTP)</h3>
+      <form action="/config-correo" method="POST">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="smtp_host">Servidor SMTP</label>
+            <input type="text" id="smtp_host" name="smtp_host" placeholder="Servidor SMTP (ej. smtp.gmail.com)" />
+          </div>
 
-      titulo.textContent = `Comprobante: ${filename}`;
-      descarga.href = url;
+          <div class="form-group">
+            <label for="smtp_port">Puerto SMTP</label>
+            <input type="number" id="smtp_port" name="smtp_port" value="587" placeholder="587" />
+          </div>
 
-      if (ext === 'pdf') {
-        cont.innerHTML = `<iframe src="${url}"></iframe>`;
-      } else {
-        cont.innerHTML = `<img src="${url}" alt="Comprobante de pago" />`;
-      }
+          <div class="form-group">
+            <label for="smtp_user">Correo remitente</label>
+            <input type="text" id="smtp_user" name="smtp_user" placeholder="Correo remitente" />
+          </div>
 
-      document.getElementById('modalComprobante').classList.add('open');
-    }
+          <div class="form-group">
+            <label for="smtp_pass">Contraseña / App Password</label>
+            <input type="password" id="smtp_pass" name="smtp_pass" placeholder="Contraseña / App Password" />
+          </div>
 
-    function cerrarComprobante() {
-      document.getElementById('modalComprobante').classList.remove('open');
-      document.getElementById('contenidoComprobante').innerHTML = '';
-    }
+          <div class="form-group">
+            <label for="smtp_to">Correo destino</label>
+            <input type="text" id="smtp_to" name="smtp_to" placeholder="Correo destino para notificaciones" />
+          </div>
 
-    function cerrarModalFondo(e) {
-      if (e.target.id === 'modalComprobante') {
-        cerrarComprobante();
-      }
-    }
+          <div class="form-group">
+            <label> </label>
+            <button type="submit" class="btn btn-dark">Guardar correo</button>
+          </div>
+        </div>
 
-    async function buscarEnVivo() {
-      const q = document.getElementById('buscarInput').value.trim();
-      const tipo = document.getElementById('tipoSelect').value;
-      const metodo = document.getElementById('metodoSelect').value;
+        <label class="checkbox-row">
+          <input type="checkbox" name="notificar_movimientos" checked />
+          <span>Enviar notificación automática con comprobante al registrar movimientos</span>
+        </label>
+      </form>
+    </section>
 
-      const params = new URLSearchParams({ q, tipo, metodo });
-      const res = await fetch(`/api/buscar?${params.toString()}`);
-      if (!res.ok) return;
-      const datos = await res.json();
-      const tbody = document.getElementById('tablaMovimientos');
-
-      if (!datos.length) {
-        tbody.innerHTML = `<tr><td colspan="${esAdmin ? 10 : 9}" style="text-align:center;color:#6b7280;">No hay movimientos que coincidan.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = datos.map(m => {
-        const clase = m.tipo === 'Ingreso' ? 'ingreso' : 'egreso';
-        const montoFmt = Number(m.monto).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const compHtml = m.comprobante
-          ? `<button type="button" class="btn-view" onclick="abrirComprobante('${m.comprobante.replace(/'/g, "\\'")}')">Ver comprobante</button>`
-          : '—';
-        const adminHtml = esAdmin
-          ? `<td><form method="POST" action="/movimiento/eliminar/${m.id}" style="display:inline;"><button type="submit" class="btn-del">Eliminar</button></form></td>`
-          : '';
-
-        return `
-          <tr>
-            <td>${m.id}</td>
-            <td>${m.fecha}</td>
-            <td class="${clase}">${m.tipo}</td>
-            <td>${m.concepto}</td>
-            <td>${m.categoria}</td>
-            <td>${m.metodo_pago}</td>
-            <td class="${clase}">$${montoFmt}</td>
-            <td>${m.usuario}</td>
-            <td>${compHtml}</td>
-            ${adminHtml}
-          </tr>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('buscarInput').addEventListener('input', buscarEnVivo);
-    document.getElementById('tipoSelect').addEventListener('change', buscarEnVivo);
-    document.getElementById('metodoSelect').addEventListener('change', buscarEnVivo);
-  </script>
+  </main>
 </body>
 </html>
